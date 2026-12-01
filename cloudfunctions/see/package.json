@@ -1,0 +1,7 @@
+{
+  "name": "see",
+  "version": "1.0.0",
+  "description": "见山 · 视觉模型代理",
+  "main": "index.js",
+  "dependencies": {}
+}

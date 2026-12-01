@@ -45,8 +45,21 @@ var S = {
   waitTimer: null      // 等待期间那句过渡话的定时器
 };
 
-/* 问模型的接口地址。本地开发时服务端不存在，会自动退回本地兜底。 */
-var SEE_API = '/api/see';
+/* 问模型的接口地址。
+ *
+ * 两个平台的路径不一样，这里自动判断：
+ *   Vercel        → /api/see
+ *   CloudBase     → /see（HTTP 访问服务的触发路径）
+ *
+ * 本地开发时两个都不存在，会自动退回本地兜底。
+ * 想手动指定就在 index.html 里设 window.JIANSHAN_API。 */
+var SEE_API = (function () {
+  if (window.JIANSHAN_API) return window.JIANSHAN_API;
+  // CloudBase 静态托管的域名里带 tcloudbaseapp 或 tcb
+  var h = location.hostname;
+  if (h.indexOf('tcloudbaseapp') >= 0 || h.indexOf('tcb') >= 0) return '/see';
+  return '/api/see';
+})();
 
 /* ========== 2. 说话 ========== */
 

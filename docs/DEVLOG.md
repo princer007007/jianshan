@@ -245,3 +245,60 @@
 **下一步**
 
 推 GitHub → 导入 Vercel → 填三个环境变量 → 手机实测。
+
+---
+
+## 2026-12-01 · 第 2 天（深夜）
+
+### 代码推上 GitHub；部署平台从 Vercel 换到 CloudBase
+
+**GitHub 推送踩的两个坑**
+
+1. `CRYPT_E_NO_REVOCATION_CHECK` —— Windows 校验证书吊销状态时连不上服务器。解法：`git config --global http.schannelCheckRevoke false`
+2. 这台机器的 Git **没装凭据管理器**，`git push` 无法弹窗问账号，只能静默超时。解法：用 GitHub 个人访问令牌（`ghp_` 开头，40 位）直接拼进推送地址，推完立即确认配置无残留。
+
+仓库：https://github.com/princer007007/jianshan
+20 个文件，本地与远程 commit 哈希一致（`3225bf2`），确认无密钥混入。
+
+**为什么换掉 Vercel**
+
+注册流程走到 `vercel.com/login/callback/verify/sms`，要求手机验证码，而区号默认美国——国内号码收不到。这不是配置问题，是平台对国内用户的固有摩擦。
+
+换成 **CloudBase**：赛事官方推荐，微信扫码登录，全中文界面。
+
+**CloudBase 与 Vercel 的结构差异**
+
+| | Vercel | CloudBase |
+|---|---|---|
+| 网页 | 自动识别 | 静态网站托管，单独上传 |
+| 后端 | `api/` 目录自动成接口 | 云函数 + HTTP 访问服务，分两步 |
+| 接口路径 | `/api/see` | `/see` |
+
+**改了什么**
+
+| 文件 | 改动 |
+|---|---|
+| `cloudfunctions/see/index.js` | 新增。CloudBase 云函数版，`exports.main(event)` 外壳，核心逻辑与 `api/see.js` 一致；兼容 HTTP 触发的 `event.body` 字符串与直接调用两种入参 |
+| `cloudfunctions/see/package.json` | 新增 |
+| `web/app.js` | `SEE_API` 改为按域名自动判断：含 `tcloudbaseapp`/`tcb` → `/see`，否则 `/api/see`；支持 `window.JIANSHAN_API` 手动覆盖 |
+| `web/index.html` | 加一段注释掉的手动覆盖入口 |
+| `CloudBase部署步骤.md` | 新增。全中文步骤，含「传 web 文件夹内容而非文件夹本身」「超时改 20 秒」等易错点 |
+
+`api/see.js` 保留作备用，未删。
+
+**怎么验证的**
+
+- 三个 JS 文件 `node --check` 全过
+- 本地起服务实测：接口不通时正常退回本地示范，字幕序列 `我先看看…… → 这桌子挺普通的。 → 蹲到桌面高度试试。`，题材标签显示「离线」
+- 接口路径判断逐一验证：
+  - `jianshan-1a2b3c4d.tcloudbaseapp.com` → `/see` ✓
+  - `abc.tcb.qcloud.la` → `/see` ✓
+  - `jianshan.vercel.app` → `/api/see` ✓
+  - `127.0.0.1` → `/api/see` ✓
+  - 手动覆盖 → 生效 ✓
+
+**下一步**
+
+用户按 `CloudBase部署步骤.md` 操作：创建环境 → 传 `web/` → 建云函数 `see` → 填三个环境变量 → 开 HTTP 路径 `/see` → 手机实测。
+
+建议先完成前两步拿到公网链接（赛事必交项），再接云函数。
