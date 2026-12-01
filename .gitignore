@@ -1,0 +1,18 @@
+# 临时文件
+.box-agent-scratch/
+.DS_Store
+Thumbs.db
+
+# 密钥 —— 绝对不能进仓库
+*.key
+*key.txt
+.env
+.env.*
+!.env.example
+
+# 编辑器
+.vscode/
+.idea/
+
+# Vercel
+.vercel

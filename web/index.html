@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d0f">
+<title>见山</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 开场：语音必须由用户点击解锁，iOS 上不点就永远不出声 -->
+<section id="gate" class="screen">
+  <div class="fox" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="88" height="88">
+      <path id="ear-l" d="M14 26 L10 8 L26 18 Z" fill="#c4622d"/>
+      <path id="ear-r" d="M50 26 L54 8 L38 18 Z" fill="#c4622d"/>
+      <path d="M32 16 C46 16 54 26 54 38 C54 50 44 56 32 56 C20 56 10 50 10 38 C10 26 18 16 32 16 Z" fill="#dd7636"/>
+      <path d="M32 40 C40 40 46 44 46 48 C46 53 40 56 32 56 C24 56 18 53 18 48 C18 44 24 40 32 40 Z" fill="#f4e3d2"/>
+      <circle id="eye-l" cx="24" cy="36" r="3.1" fill="#2a1c14"/>
+      <circle id="eye-r" cx="40" cy="36" r="3.1" fill="#2a1c14"/>
+      <path d="M32 44 L29 47 L35 47 Z" fill="#2a1c14"/>
+    </svg>
+  </div>
+  <h1>见山</h1>
+  <p class="sub">它先看见，先开口。<br>照片是你的。</p>
+  <button id="btn-start" class="primary">开始</button>
+  <p class="note" id="gate-note"></p>
+</section>
+
+<!-- 取景 -->
+<section id="camera" class="screen hidden">
+  <video id="video" playsinline muted autoplay></video>
+  <img id="still" alt="">
+  <canvas id="canvas" hidden></canvas>
+
+  <div class="top">
+    <button id="btn-topic" class="chip">题材：<span id="topic-name">自动</span></button>
+    <button id="btn-why" class="chip ghost hidden">为什么</button>
+  </div>
+
+  <!-- 分拍字幕：一拍一句，说完停一下 -->
+  <div class="caption-wrap">
+    <div id="beat-type" class="beat-type"></div>
+    <div id="caption" class="caption"></div>
+  </div>
+
+  <div class="bottom">
+    <button id="btn-again" class="side">重说</button>
+    <button id="btn-shutter" class="shutter" aria-label="拍照"></button>
+    <button id="btn-mute" class="side">静音</button>
+  </div>
+</section>
+
+<!-- 拍完 -->
+<section id="result" class="screen hidden">
+  <div class="shot-wrap">
+    <img id="shot" alt="刚拍的照片">
+    <div id="tone-badge" class="tone-badge"></div>
+  </div>
+  <p id="tone-reason" class="tone-reason"></p>
+  <div class="tone-row">
+    <button id="btn-origin" class="toggle">看原片</button>
+    <button id="btn-keep" class="primary small">收起来</button>
+  </div>
+</section>
+
+<!-- 题材选择：等模型接上后会自动判断，现在先手动，也留作兜底 -->
+<section id="picker" class="sheet hidden">
+  <div class="sheet-inner">
+    <h2>这是什么</h2>
+    <p class="sheet-note">以后它自己认。现在你先告诉它。</p>
+    <div id="picker-list" class="picker-list"></div>
+    <button id="btn-picker-close" class="plain">关掉</button>
+  </div>
+</section>
+
+<!-- L3：老手想知道更多才展开，语音不播这层 -->
+<section id="deep" class="sheet hidden">
+  <div class="sheet-inner">
+    <h2 id="deep-title">为什么</h2>
+    <p id="deep-body" class="deep-body"></p>
+    <button id="btn-deep-close" class="plain">知道了</button>
+  </div>
+</section>
+
+<input type="file" id="file-input" accept="image/*" hidden>
+
+<script src="data/understanding.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
